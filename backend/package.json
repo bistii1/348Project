@@ -1,0 +1,16 @@
+{
+  "name": "cs348-backend",
+  "version": "1.0.0",
+  "description": "CS348 Stage 1 Express + MongoDB server",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0"
+  }
+}
