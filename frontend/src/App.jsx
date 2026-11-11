@@ -1,31 +1,47 @@
 import { useEffect, useState } from "react";
+import ItemsPage from "./ItemsPage.jsx";
+import ReportPage from "./ReportPage.jsx";
+import "./App.css";
 
-function App() {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+export default function App() {
+  const [page, setPage] = useState("items");
+  const [mongo, setMongo] = useState("checking…");
 
   useEffect(() => {
     fetch("/api/hello")
       .then((res) => res.json())
-      .then(setData)
-      .catch((err) => setError(err.message));
+      .then((data) => setMongo(data.mongo))
+      .catch(() => setMongo("not connected"));
   }, []);
 
-  if (error) {
-    return <p>Could not reach the backend: {error}</p>;
-  }
-
-  if (!data) {
-    return <p>Loading...</p>;
-  }
-
   return (
-    <div>
-      <h1>{data.message}</h1>
-      <p>Stack: {data.stack}</p>
-      <p>MongoDB: {data.mongo}</p>
-    </div>
+    <main className="shell">
+      <header className="top">
+        <div>
+          <p className="eyebrow">CS348 · Stage 2 · MERN</p>
+          <h1>Fridge Claim</h1>
+        </div>
+        <p className="mongo">MongoDB: {mongo}</p>
+      </header>
+
+      <nav className="tabs">
+        <button
+          className={page === "items" ? "active" : ""}
+          onClick={() => setPage("items")}
+          type="button"
+        >
+          Fridge
+        </button>
+        <button
+          className={page === "report" ? "active" : ""}
+          onClick={() => setPage("report")}
+          type="button"
+        >
+          Report
+        </button>
+      </nav>
+
+      {page === "items" ? <ItemsPage /> : <ReportPage />}
+    </main>
   );
 }
-
-export default App;

@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --ink: #111111;
+  --muted: #5c574c;
+  --paper: #f6f1e6;
+  --card: #fffdf8;
+  --line: #d8d0c0;
+  --gold: #7a5a1a;
+  --gold-strong: #5c4312;
+  --danger: #8f1d1d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

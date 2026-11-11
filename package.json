@@ -2,6 +2,7 @@
   "name": "cs348-project",
   "private": true,
   "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
     "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
   },
   "devDependencies": {
