@@ -10,8 +10,11 @@ export default function App() {
 
   useEffect(() => {
     fetch("/api/hello")
-      .then((res) => res.json())
-      .then((data) => setMongo(data.mongo))
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "not connected");
+        setMongo(data.mongo || "not connected");
+      })
       .catch(() => setMongo("not connected"));
   }, []);
 

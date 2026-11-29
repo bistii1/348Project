@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchList } from "./api.js";
 
 const STATUSES = [
   { value: "in-fridge", label: "In fridge" },
@@ -33,16 +34,16 @@ export default function ItemsPage() {
   const [error, setError] = useState("");
 
   async function load() {
-    const [itemRes, roommateRes, categoryRes, fridgeRes] = await Promise.all([
-      fetch("/api/items"),
-      fetch("/api/roommates"),
-      fetch("/api/categories"),
-      fetch("/api/fridges"),
+    const [nextItems, nextRoommates, nextCategories, nextFridges] = await Promise.all([
+      fetchList("/api/items"),
+      fetchList("/api/roommates"),
+      fetchList("/api/categories"),
+      fetchList("/api/fridges"),
     ]);
-    setItems(await itemRes.json());
-    setRoommates(await roommateRes.json());
-    setCategories(await categoryRes.json());
-    setFridges(await fridgeRes.json());
+    setItems(nextItems);
+    setRoommates(nextRoommates);
+    setCategories(nextCategories);
+    setFridges(nextFridges);
   }
 
   useEffect(() => {

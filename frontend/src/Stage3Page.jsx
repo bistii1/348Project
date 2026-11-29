@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchJson, fetchList } from "./api.js";
 
 export default function Stage3Page() {
   const [indexes, setIndexes] = useState(null);
@@ -6,11 +7,13 @@ export default function Stage3Page() {
   const [error, setError] = useState("");
 
   async function load() {
-    const [indexRes, logRes] = await Promise.all([fetch("/api/indexes"), fetch("/api/activity")]);
-    const indexData = await indexRes.json();
-    const logData = await logRes.json();
-    if (!indexRes.ok) throw new Error(indexData.error || "Could not load indexes");
-    if (!logRes.ok) throw new Error(logData.error || "Could not load activity");
+    const [indexData, logData] = await Promise.all([
+      fetchJson("/api/indexes"),
+      fetchList("/api/activity"),
+    ]);
+    if (!indexData || !Array.isArray(indexData.documented)) {
+      throw new Error("Could not load indexes");
+    }
     setIndexes(indexData);
     setLogs(logData);
   }

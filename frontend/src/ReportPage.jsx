@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchJson, fetchList } from "./api.js";
 
 const STATUSES = [
   { value: "in-fridge", label: "In fridge" },
@@ -27,14 +28,14 @@ export default function ReportPage() {
   const [error, setError] = useState("");
 
   async function loadLookups() {
-    const [roommateRes, categoryRes, fridgeRes] = await Promise.all([
-      fetch("/api/roommates"),
-      fetch("/api/categories"),
-      fetch("/api/fridges"),
+    const [nextRoommates, nextCategories, nextFridges] = await Promise.all([
+      fetchList("/api/roommates"),
+      fetchList("/api/categories"),
+      fetchList("/api/fridges"),
     ]);
-    setRoommates(await roommateRes.json());
-    setCategories(await categoryRes.json());
-    setFridges(await fridgeRes.json());
+    setRoommates(nextRoommates);
+    setCategories(nextCategories);
+    setFridges(nextFridges);
   }
 
   async function runReport(nextFilters = filters) {
@@ -45,12 +46,7 @@ export default function ReportPage() {
     if (nextFilters.categoryId) params.set("categoryId", nextFilters.categoryId);
     if (nextFilters.fridgeId) params.set("fridgeId", nextFilters.fridgeId);
     if (nextFilters.status) params.set("status", nextFilters.status);
-    const res = await fetch(`/api/report?${params.toString()}`);
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Could not load report");
-      return;
-    }
+    const data = await fetchJson(`/api/report?${params.toString()}`);
     setError("");
     setReport(data);
   }
@@ -69,7 +65,7 @@ export default function ReportPage() {
 
   function submit(event) {
     event.preventDefault();
-    runReport(filters);
+    runReport(filters).catch((err) => setError(err.message));
   }
 
   return (

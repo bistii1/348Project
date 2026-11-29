@@ -93,7 +93,7 @@ GitHub: https://github.com/bistii1/348Project
 
 ## AI Usage
 
-- **Tools:** Cursor (Grok) for scaffolding the MERN app, REST routes, React pages, Stage 3 sanitization/indexes/transactions, and this README.
+- **Tools:** Cursor (Grok) for helping ideate on structure of the project, asked questions when debugging, had it create example queries 
 - **Assisted with:** project structure, MongoDB aggregation for the report, snapshot transactions around consume/create, and UI layout.
 - **Verified by:** running the API locally, checking create/update/delete/consume against Atlas, confirming dropdowns and report stats come from the database, and reading MongoDB docs for snapshot isolation and parameterized (BSON) queries.
 - **Modified:** index names and justifications, consume conflict handling, and input checks in `sanitize.js` were reviewed so the demo matches what the driver actually does.
