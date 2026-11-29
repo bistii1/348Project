@@ -78,18 +78,6 @@ Open **http://localhost:5173**
 
 GitHub: https://github.com/bistii1/348Project
 
-## Stage 3 demo (5–10 minutes)
-
-1. **Injection protection** — open `backend/sanitize.js`. The MongoDB Node driver sends values as BSON (like prepared statements: no string-concatenated queries). Show `rejectOperators` blocking `{ "$gt": "" }`, ObjectId checks, the status allow-list, and that `parseReportQuery` builds `$match` from validated fields only. In Chrome DevTools, a normal `/api/report` request is enough to show typed query params.
-2. **Indexes** — open `backend/indexes.js` and the Stage 3 tab. For each index, name the query:
-   - `roommates_by_name`, `categories_by_name`, `fridges_by_name` → dropdowns (`GET /api/roommates` etc.)
-   - `items_report_filters` → waste report (`GET /api/report`)
-   - `items_list_by_expiry` → Fridge table (`GET /api/items`)
-   - `activity_recent` → Stage 3 activity log
-   Optional: open `/api/explain/report?from=2026-11-01&to=2026-11-30` and point at the winning plan.
-3. **Transactions** — open `backend/transactions.js` (`readConcern: snapshot`, `writeConcern: majority`). On Fridge, click **Ate 1** on string cheese. Quantity drops by 1; if it hits 0, status becomes eaten. Show the matching row on the Stage 3 activity log. Create/update/delete also write the item and the log in one transaction, so a failed log would roll back the item change.
-4. **AI usage** — read the section below on the recording.
-5. Re-run the report after eating an item so stats change (Stage 2 behavior still works).
 
 ## AI Usage
 
