@@ -209,6 +209,16 @@ th {
   color: var(--muted);
 }
 
+.copy {
+  margin: 0 0 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.copy code {
+  font-size: 0.86em;
+}
+
 @media (max-width: 800px) {
   .grid,
   .filters,

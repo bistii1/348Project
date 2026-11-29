@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import ItemsPage from "./ItemsPage.jsx";
 import ReportPage from "./ReportPage.jsx";
+import Stage3Page from "./Stage3Page.jsx";
 import "./App.css";
 
 export default function App() {
@@ -18,7 +19,7 @@ export default function App() {
     <main className="shell">
       <header className="top">
         <div>
-          <p className="eyebrow">CS348 · Stage 2 · MERN</p>
+          <p className="eyebrow">CS348 · Stage 3 · MERN</p>
           <h1>Fridge Claim</h1>
         </div>
         <p className="mongo">MongoDB: {mongo}</p>
@@ -39,9 +40,16 @@ export default function App() {
         >
           Report
         </button>
+        <button
+          className={page === "stage3" ? "active" : ""}
+          onClick={() => setPage("stage3")}
+          type="button"
+        >
+          Stage 3
+        </button>
       </nav>
 
-      {page === "items" ? <ItemsPage /> : <ReportPage />}
+      {page === "items" ? <ItemsPage /> : page === "report" ? <ReportPage /> : <Stage3Page />}
     </main>
   );
 }

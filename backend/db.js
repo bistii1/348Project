@@ -1,4 +1,5 @@
 const { MongoClient, ServerApiVersion } = require("mongodb");
+const { ensureIndexes } = require("./indexes");
 
 const uri = process.env.MONGO_URI;
 const dbName = process.env.DB_NAME || "cs348";
@@ -24,13 +25,7 @@ async function connectDb() {
   await client.db("admin").command({ ping: 1 });
   db = client.db(dbName);
   mongoStatus = "connected";
-
-  await db.collection("roommates").createIndex({ email: 1 }, { unique: true });
-  await db.collection("categories").createIndex({ name: 1 }, { unique: true });
-  await db.collection("fridges").createIndex({ name: 1 }, { unique: true });
-  await db.collection("items").createIndex({ expiresOn: 1, roommateId: 1, categoryId: 1 });
-  await db.collection("items").createIndex({ fridgeId: 1 });
-  await db.collection("items").createIndex({ status: 1 });
+  await ensureIndexes(db);
 
   return db;
 }
@@ -42,6 +37,10 @@ function getDb() {
   return db;
 }
 
+function getClient() {
+  return client;
+}
+
 function getMongoStatus() {
   return mongoStatus;
 }
@@ -50,4 +49,4 @@ function setMongoStatus(status) {
   mongoStatus = status;
 }
 
-module.exports = { connectDb, getDb, getMongoStatus, setMongoStatus };
+module.exports = { connectDb, getDb, getClient, getMongoStatus, setMongoStatus };

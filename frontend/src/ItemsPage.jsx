@@ -107,6 +107,17 @@ export default function ItemsPage() {
     await load();
   }
 
+  async function consume(id) {
+    setError("");
+    const res = await fetch(`/api/items/${id}/consume`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Could not eat this item");
+      return;
+    }
+    await load();
+  }
+
   return (
     <>
       <section className="panel">
@@ -232,6 +243,11 @@ export default function ItemsPage() {
                   </td>
                   <td>
                     <div className="row-actions">
+                      {item.status === "in-fridge" && item.quantity > 0 && (
+                        <button type="button" onClick={() => consume(item._id)}>
+                          Ate 1
+                        </button>
+                      )}
                       <button type="button" onClick={() => startEdit(item)}>
                         Edit
                       </button>

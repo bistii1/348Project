@@ -1,7 +1,7 @@
 {
   "name": "cs348-backend",
   "version": "1.0.0",
-  "description": "CS348 Stage 2 Express + MongoDB API for Fridge Claim",
+  "description": "CS348 Stage 3 Express + MongoDB API for Fridge Claim",
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",

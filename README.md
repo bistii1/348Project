@@ -42,9 +42,21 @@ MongoDB database: `cs348`
 | `status` | string | `in-fridge`, `eaten`, `expired`, `trashed` |
 | `notes` | string | |
 
-Indexes on `items`:
-- `{ expiresOn: 1, roommateId: 1, categoryId: 1 }` for the report filters
-- `{ fridgeId: 1 }` and `{ status: 1 }` for lookups
+### activityLogs (written inside snapshot transactions)
+| Field | Type | Notes |
+| --- | --- | --- |
+| `_id` | ObjectId | Primary key |
+| `action` | string | `create`, `update`, `delete`, `consume` |
+| `itemId` | ObjectId | Item that changed |
+| `detail` | string | Human-readable summary |
+| `isolation` | string | Always `snapshot` |
+| `createdAt` | Date | |
+
+Indexes (see `backend/indexes.js`):
+- `roommates_by_name`, `categories_by_name`, `fridges_by_name` — dropdown queries
+- `items_report_filters` — waste report filters
+- `items_list_by_expiry` — Fridge table sort
+- `activity_recent` — Stage 3 activity log
 
 `roommates`, `categories`, and `fridges` are seeded and used to build dropdowns. They are not hardcoded in the UI.
 
@@ -58,19 +70,30 @@ npm run dev
 
 Open **http://localhost:5173**
 
-- **Fridge** — create, edit, and delete food claims. Roommate, category, and fridge dropdowns load from MongoDB.
+- **Fridge** — create, edit, and delete food claims. **Ate 1** decrements quantity in a snapshot transaction. Roommate, category, and fridge dropdowns load from MongoDB.
 - **Report** — filter by expiry window, roommate, category, fridge, and status. Shows matching items plus percent eaten, percent wasted (expired + trashed), and average shelf life.
+- **Stage 3** — indexes, injection notes, and the activity log from transactions.
 
-## Stage 2 demo (5–15 minutes)
+## Code
 
-1. Show this README (collections, primary keys, foreign keys, indexes).
-2. Show `backend/db.js` (indexes) and `backend/seed.js` (sample roommates/categories/fridges/items).
-3. **Requirement 1:** On Fridge, add an item, edit its status (for example in-fridge → eaten), then delete an item.
-4. **Requirement 2:** Open Report, set an expiry range and a roommate or category, run the report. Change an item's status on the Fridge tab, run the report again, and show eaten/wasted percents change.
-5. **Dynamic UI:** Show `GET /api/roommates`, `GET /api/categories`, and `GET /api/fridges` populating the `<select>` options in `ItemsPage.jsx` and `ReportPage.jsx`.
+GitHub: https://github.com/bistii1/348Project
+
+## Stage 3 demo (5–10 minutes)
+
+1. **Injection protection** — open `backend/sanitize.js`. The MongoDB Node driver sends values as BSON (like prepared statements: no string-concatenated queries). Show `rejectOperators` blocking `{ "$gt": "" }`, ObjectId checks, the status allow-list, and that `parseReportQuery` builds `$match` from validated fields only. In Chrome DevTools, a normal `/api/report` request is enough to show typed query params.
+2. **Indexes** — open `backend/indexes.js` and the Stage 3 tab. For each index, name the query:
+   - `roommates_by_name`, `categories_by_name`, `fridges_by_name` → dropdowns (`GET /api/roommates` etc.)
+   - `items_report_filters` → waste report (`GET /api/report`)
+   - `items_list_by_expiry` → Fridge table (`GET /api/items`)
+   - `activity_recent` → Stage 3 activity log
+   Optional: open `/api/explain/report?from=2026-11-01&to=2026-11-30` and point at the winning plan.
+3. **Transactions** — open `backend/transactions.js` (`readConcern: snapshot`, `writeConcern: majority`). On Fridge, click **Ate 1** on string cheese. Quantity drops by 1; if it hits 0, status becomes eaten. Show the matching row on the Stage 3 activity log. Create/update/delete also write the item and the log in one transaction, so a failed log would roll back the item change.
+4. **AI usage** — read the section below on the recording.
+5. Re-run the report after eating an item so stats change (Stage 2 behavior still works).
 
 ## AI Usage
 
-- **Tools:** Cursor (Grok) for scaffolding the MERN app, REST routes, and React pages.
-- **Assisted with:** project structure, MongoDB aggregation for the report, and UI layout.
-- **Verified by:** running the API locally, checking create/update/delete against Atlas, and confirming dropdowns and report stats come from the database rather than hardcoded lists.
+- **Tools:** Cursor (Grok) for scaffolding the MERN app, REST routes, React pages, Stage 3 sanitization/indexes/transactions, and this README.
+- **Assisted with:** project structure, MongoDB aggregation for the report, snapshot transactions around consume/create, and UI layout.
+- **Verified by:** running the API locally, checking create/update/delete/consume against Atlas, confirming dropdowns and report stats come from the database, and reading MongoDB docs for snapshot isolation and parameterized (BSON) queries.
+- **Modified:** index names and justifications, consume conflict handling, and input checks in `sanitize.js` were reviewed so the demo matches what the driver actually does.
